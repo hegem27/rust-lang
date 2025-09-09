@@ -1757,12 +1757,6 @@ pub enum StackProtector {
     /// Disable stack canary generation.
     None,
 
-    /// On LLVM, mark all generated LLVM functions with the `ssp` attribute (see
-    /// llvm/docs/LangRef.rst). This triggers stack canary generation in
-    /// functions which contain an array of a byte-sized type with more than
-    /// eight elements.
-    Basic,
-
     /// On LLVM, mark all generated LLVM functions with the `sspstrong`
     /// attribute (see llvm/docs/LangRef.rst). This triggers stack canary
     /// generation in functions which either contain an array, or which take
@@ -1777,7 +1771,6 @@ impl StackProtector {
     fn as_str(&self) -> &'static str {
         match self {
             StackProtector::None => "none",
-            StackProtector::Basic => "basic",
             StackProtector::Strong => "strong",
             StackProtector::All => "all",
         }
@@ -1790,7 +1783,6 @@ impl FromStr for StackProtector {
     fn from_str(s: &str) -> Result<StackProtector, ()> {
         Ok(match s {
             "none" => StackProtector::None,
-            "basic" => StackProtector::Basic,
             "strong" => StackProtector::Strong,
             "all" => StackProtector::All,
             _ => return Err(()),
