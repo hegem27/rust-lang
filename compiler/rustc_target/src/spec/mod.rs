@@ -827,6 +827,7 @@ impl LinkerFeatures {
 pub enum PanicStrategy {
     Unwind,
     Abort,
+    ImmediateAbort,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Hash, Encodable, Decodable, HashStable_Generic)]
@@ -842,6 +843,7 @@ impl PanicStrategy {
         match *self {
             PanicStrategy::Unwind => "unwind",
             PanicStrategy::Abort => "abort",
+            PanicStrategy::ImmediateAbort => "immediate-abort",
         }
     }
 
@@ -849,11 +851,16 @@ impl PanicStrategy {
         match *self {
             PanicStrategy::Unwind => sym::unwind,
             PanicStrategy::Abort => sym::abort,
+            PanicStrategy::ImmediateAbort => sym::immediate_abort,
         }
     }
 
-    pub const fn all() -> [Symbol; 2] {
-        [Self::Abort.desc_symbol(), Self::Unwind.desc_symbol()]
+    pub const fn all() -> [Symbol; 3] {
+        [Self::Abort.desc_symbol(), Self::Unwind.desc_symbol(), Self::ImmediateAbort.desc_symbol()]
+    }
+
+    pub fn unwinds(self) -> bool {
+        matches!(self, PanicStrategy::Unwind)
     }
 }
 
@@ -863,10 +870,11 @@ impl FromStr for PanicStrategy {
         Ok(match s {
             "unwind" => PanicStrategy::Unwind,
             "abort" => PanicStrategy::Abort,
+            "immediate-abort" => PanicStrategy::ImmediateAbort,
             _ => {
                 return Err(format!(
                     "'{}' is not a valid value for \
-                    panic-strategy. Use 'unwind' or 'abort'.",
+                    panic-strategy. Use 'unwind', 'abort', or 'immediate-abort'.",
                     s
                 ));
             }
@@ -887,6 +895,7 @@ impl ToJson for PanicStrategy {
         match *self {
             PanicStrategy::Abort => "abort".to_json(),
             PanicStrategy::Unwind => "unwind".to_json(),
+            PanicStrategy::ImmediateAbort => "immediate-abort".to_json(),
         }
     }
 }
